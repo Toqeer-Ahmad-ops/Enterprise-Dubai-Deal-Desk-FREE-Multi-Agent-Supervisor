@@ -1,0 +1,37 @@
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Secrets and credential exports
+*.key
+*.pem
+credentials*.json
+service-account*.json
+*secret*.json
+*token*.txt
+
+# Raw private exports
+raw/
+private/
+screenshots/raw/
+workflows/raw/
+*.raw.json
+*.backup.json
+
+# Tunnel and local runtime files
+ngrok*.yml
+ngrok*.yaml
+*.log
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Dependencies and caches
+node_modules/
+__pycache__/
+*.pyc
+supabase/.temp/
