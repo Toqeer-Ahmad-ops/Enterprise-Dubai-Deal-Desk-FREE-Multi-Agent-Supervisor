@@ -80,12 +80,6 @@ flowchart TD
     class I,J,K,L,M,N success;
     class C,G alert;
 ```
-### Extra Proof Assets
-
-- [Duplicate is_new proof](screenshots/05b-duplicate-is-new-proof.png)
-- [Arabic retrieval proof](screenshots/06c-arabic-retrieval-proof.png)
-- [Dispatch contact and deal response](screenshots/08b-dispatch-contact-deal-response.png)
-- [Dispatch branch execution](screenshots/08c-dispatch-branch-execution.png)
 
 ## 🧭 Supervisor Routing Contract
 
@@ -230,6 +224,13 @@ Same lead id returned, no second lead row
 
 Raw screenshots with credentials, prompts, email, phone, tunnel URL, private account data, dataset UUIDs, or intermediate eval counts are excluded.
 
+### Extra Proof Assets
+
+- [Duplicate is_new proof](screenshots/05b-duplicate-is-new-proof.png)
+- [Arabic retrieval proof](screenshots/06c-arabic-retrieval-proof.png)
+- [Dispatch contact and deal response](screenshots/08b-dispatch-contact-deal-response.png)
+- [Dispatch branch execution](screenshots/08c-dispatch-branch-execution.png)
+
 ## 🐛 Bugs Found and Fixed - Day 14
 
 | # | Problem | Fix | Impact |
@@ -310,16 +311,40 @@ Dataset: 40 finance questions, 20 English and 20 Arabic.
 
 ## ⚙️ Setup
 
-1. Import workflows from `workflows/`.
-2. Replace every `REPLACE_ME_CREDENTIAL` with your own credential.
-3. Replace `REPLACE_ME_STAGE` with your CRM deal stage.
-4. Create or map tables referenced by database nodes: `leads`, `day14_finance_docs`, `generic_eval_dataset`, `generic_eval_log`, audit log.
-5. Create `match_documents` function for finance vector search.
-6. Run `day14-embed-finance-docs.json`, then `day14-seed-finance-docs-extra-3.json`.
-7. Set webhook path and publish supervisor workflow in your own instance.
-8. Keep MCP server local only unless authentication is added.
-9. Do not commit tunnel URLs, API keys, service role keys, database URLs, personal email addresses, or credential names.
+1. Copy `.env.example` to `.env` and replace every `REPLACE_ME` value locally. Never commit `.env`.
+2. Import workflows from `workflows/`.
+3. Replace every `REPLACE_ME_CREDENTIAL` with your own credential.
+4. Replace `REPLACE_ME_STAGE` with your CRM deal stage.
+5. Run `sql/01-finance-docs-vector.sql`, then `sql/02-match-documents.sql`.
+6. Create or map tables referenced by database nodes: `leads`, `generic_eval_dataset`, `generic_eval_log`, audit log.
+7. Run `day14-embed-finance-docs.json`, then `day14-seed-finance-docs-extra-3.json`.
+8. Verify finance docs with `sql/03-verify-finance-docs-7.sql`.
+9. Reproduce eval metrics with `sql/04-eval-summary-queries.sql`.
+10. Set webhook path and publish supervisor workflow in your own instance.
+11. Keep MCP server local only unless authentication is added.
+12. Do not commit tunnel URLs, API keys, service role keys, database URLs, personal email addresses, or credential names.
 
+## 📁 Repo Structure
+
+```text
+README.md
+LICENSE.md
+.env.example
+.gitignore
+workflows/
+screenshots/
+  linkedin/
+sql/
+  01-finance-docs-vector.sql
+  02-match-documents.sql
+  03-verify-finance-docs-7.sql
+  04-eval-summary-queries.sql
+eval/
+  eval-summary.md
+docs/
+  known-defects.md
+  regression-matrix.md
+```
 ## 🔮 What's Next - Day 15+
 
 - Add MCP authentication before any public exposure.
