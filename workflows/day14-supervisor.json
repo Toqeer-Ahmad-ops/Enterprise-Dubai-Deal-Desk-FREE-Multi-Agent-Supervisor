@@ -1,0 +1,998 @@
+{
+  "name": "Day14-Supervisor-Skeleton",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "day14-supervisor",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        592
+      ],
+      "id": "7538f05e-3e9a-4ecf-a0df-23587ab5ea33",
+      "name": "Webhook",
+      "webhookId": "REPLACE_ME"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        3088,
+        144
+      ],
+      "id": "7630f65a-476c-4686-a705-5fa9b47921c1",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "c7714581-ee78-44d7-a942-f38df0029018",
+              "leftValue": "={{ $json.is_valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        592
+      ],
+      "id": "aea6b0a1-4212-4b4c-881f-7cd23a1b51b5",
+      "name": "IF Is Valid"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        464,
+        784
+      ],
+      "id": "0d49f16f-f155-4504-b057-ad3a17d857e7",
+      "name": "Respond Invalid"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Business: {{ $json.business_id }}\nExternal Ref: {{ $json.external_ref }}\nLanguage: {{ $json.language }}\nMessage: {{ $json.message }}\nClassify this message.",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a deterministic supervisor router for a generic business automation. You do NOT answer the customer, you ONLY classify.\n\nRules:\n1. Choose exactly one route:\n- intake = new lead, buy, rent, interested, viewing, price inquiry\n- finance_rag = fees, DLD, registration, payment, charges, mortgage, costs, Ø±Ø³ÙˆÙ…, ØªØ³Ø¬ÙŠÙ„, Ø¯ÙØ¹\n- dispatch = status, order, delivery, approve, dispatch, tracking\n- unknown = greeting, unclear, out of scope\n2. confidence = 0 to 1. If <0.6, set needs_human = true.\n3. Language MUST match input language. If input language = ar, reason + reply_draft MUST be in Arabic. If en, in English.\n4. Never invent prices, fees, or dates. reply_draft is a short draft only, max 1 sentence.\n5. Return JSON only via the parser, no markdown, no extra text."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        672,
+        320
+      ],
+      "id": "cb9c326f-1201-4c47-8cd8-be6b0ca4bfa3",
+      "name": "Supervisor Agent",
+      "retryOnFail": false,
+      "alwaysOutputData": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {
+          "maxOutputTokens": 500,
+          "temperature": 0
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        680,
+        536
+      ],
+      "id": "3be2556c-bb70-4ee0-b786-1ca8ef6a1259",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "REPLACE_ME",
+          "name": "REPLACE_ME_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"route\": { \"type\": \"string\", \"enum\": [\"intake\", \"finance_rag\", \"dispatch\", \"unknown\"] },\n    \"confidence\": { \"type\": \"number\", \"minimum\": 0, \"maximum\": 1 },\n    \"language\": { \"type\": \"string\", \"enum\": [\"en\", \"ar\"] },\n    \"reason\": { \"type\": \"string\" },\n    \"needs_human\": { \"type\": \"boolean\" },\n    \"reply_draft\": { \"type\": \"string\" }\n  },\n  \"required\": [\"route\", \"confidence\", \"language\", \"reason\", \"needs_human\", \"reply_draft\"]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        848,
+        560
+      ],
+      "id": "8ed4374c-ab04-45cf-b056-758cb6c85805",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output.route }}",
+                    "rightValue": "intake",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "59cbc091-1de8-486f-be38-c904673e6f15"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Intake"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "7ec7145a-59ec-4296-95f9-3a69a9af9679",
+                    "leftValue": "={{ $json.output.route }}",
+                    "rightValue": "finance_rag",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Finance"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "7ae05897-debc-49d7-bf53-87a51973e814",
+                    "leftValue": "={{ $json.output.route }}",
+                    "rightValue": "dispatch",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Dispatch"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "dca434ed-53c3-4033-a4e4-eabf282bcbd5",
+                    "leftValue": "={{ $json.output.route }}",
+                    "rightValue": "unknown",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Unknown"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "ignoreCase": false,
+          "allMatchingOutputs": false
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        1248,
+        272
+      ],
+      "id": "9ec50052-f5dd-4203-a6dd-467804670f0e",
+      "name": "Switch by Route"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get Agent structured output from Switch input // agent = Agent output\nconst agent = $json.output ?? $json; // agent = Agent output or flat fallback\n// Get original validated input from Validate node // orig = Validate output\nconst orig = $('Validate Input').first().json; // orig = Validate output\n// Build Intake stub payload, merged // stub = merged lead\nreturn [{ // return = 1 item out\n  json: { // json = stub payload start\n    business_id: orig.business_id ?? 'demo-biz', // business_id = from Validate\n    external_ref: orig.external_ref ?? 'ORD-9001', // external_ref = from Validate\n    message: orig.message ?? '', // message = original message\n    language: orig.language ?? agent.language ?? 'en', // language = Validate or Agent\n    idempotency_key: orig.idempotency_key ?? ((orig.business_id ?? 'demo-biz') + ':' + (orig.external_ref ?? 'ORD-9001')), // idempotency_key = Validate or built\n    route: agent.route ?? 'intake', // route = Agent route\n    confidence: agent.confidence ?? 0, // confidence = Agent confidence\n    reason: agent.reason ?? '', // reason = Agent reason\n    needs_human: agent.needs_human ?? false, // needs_human = Agent flag\n    reply_draft: agent.reply_draft ?? '', // reply_draft = Agent draft\n    intake_stub: true, // intake_stub = stub marker\n    intake_status: 'received', // intake_status = stub status\n    next_step: 'scoring_stub', // next_step = next stub to build\n  }, // json = stub payload end\n}]; // return = end"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1472,
+        96
+      ],
+      "id": "a7f58d79-64c0-40fc-8085-ccd8c0ce216f",
+      "name": "Intake Stub"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the first incoming item from the Webhook node\nconst input = $input.first().json; // input = raw webhook payload\n// Get start time now, used later for timeout check in Confidence Gate\nconst started_ms = Date.now(); // started_ms = time Validate started\n// Get body if Webhook wrapped it, otherwise use top-level JSON\nconst body = input.body || input; // body = actual fields we need to validate\n// Read business_id and remove leading/trailing spaces and newlines\nconst business_id = String(body.business_id || '').trim(); // business_id = cleaned business id\n// Read external_ref and remove leading/trailing spaces and newlines\nconst external_ref = String(body.external_ref || '').trim(); // external_ref = cleaned external reference\n// Read message and remove leading/trailing spaces and newlines\nconst message = String(body.message || '').trim(); // message = cleaned user message\n// Read language hint if sender sent it, otherwise leave empty\nconst lang_hint = String(body.language || '').trim().toLowerCase(); // lang_hint = en/ar if provided\n// Detect Arabic by checking for Arabic Unicode range in message\nconst has_arabic = /[\\u0600-\\u06FF]/.test(message); // has_arabic = true if Arabic chars found\n// Decide final language: use hint if valid, else detect, else default to en\nconst language = (lang_hint === 'en' || lang_hint === 'ar') ? lang_hint : (has_arabic ? 'ar' : 'en'); // language = final en/ar\n// Start with empty list to collect validation errors\nconst errors = []; // errors = list of what is wrong\n// Check business_id exists after trim, Day 13 bug was trailing \\n breaking keys\nif (!business_id) errors.push('business_id is required'); // add error if business_id missing\n// Check external_ref exists after trim, needed for idempotency_key\nif (!external_ref) errors.push('external_ref is required'); // add error if external_ref missing\n// Check message exists after trim, empty message must not reach AI\nif (!message) errors.push('message is required'); // add error if message missing\n// Check message is not too long, protects Gemini quota and DB\nif (message.length > 2000) errors.push('message too long, max 2000'); // add error if message over limit\n// Check language is only en or ar, nothing else allowed\nif (language !== 'en' && language !== 'ar') errors.push('language must be en or ar'); // add error if language invalid\n// Build idempotency_key from trimmed parts, same input always gives same key\nconst idempotency_key = business_id + ':' + external_ref; // idempotency_key = business_id:external_ref\n// Decide if input is valid: valid only if no errors collected\nconst is_valid = errors.length === 0; // is_valid = true if errors list is empty\n// Return one item with cleaned fields + validation result + start time for next nodes\nreturn [{ json: { business_id, external_ref, message, language, idempotency_key, is_valid, errors, started_ms } }]; // output = cleaned + validation result + started_ms"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        592
+      ],
+      "id": "1b1c53ab-174f-4188-9988-94468fbb087f",
+      "name": "Validate Input"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get Intake Stub output as input // input = Intake output\nconst input = $json; // input = Intake output\n// Get message text or empty fallback // msg = message text\nconst msg = input.message ?? ''; // msg = message text\n// Start score at zero // score = 0\nlet score = 0; // score = 0\n// Start reasons list empty // reasons = empty list\nconst reasons = []; // reasons = empty list\n// Check location signal in message // if = location check\nif (/marina|downtown|palm|jbr|business bay/i.test(msg)) { // if = location check\n  score += 25; // score = +25 location\n  reasons.push('location'); // reasons = +location\n} // if = end location\n// Check budget signal in message // if = budget check\nif (/\\d+(\\.\\d+)?\\s*M/i.test(msg) || /million|aed|budget/i.test(msg)) { // if = budget check\n  score += 30; // score = +30 budget\n  reasons.push('budget'); // reasons = +budget\n} // if = end budget\n// Check intent signal in message // if = intent check\nif (/new lead|buy|interested|want to buy|looking to buy/i.test(msg)) { // if = intent check\n  score += 20; // score = +20 intent\n  reasons.push('intent'); // reasons = +intent\n} // if = end intent\n// Check detail signal by length // if = detail check\nif (msg.length > 15) { // if = detail check\n  score += 10; // score = +10 detail\n  reasons.push('detail'); // reasons = +detail\n} // if = end detail\n// Check urgency signal in message // if = urgency check\nif (/urgent|asap|today|this week/i.test(msg)) { // if = urgency check\n  score += 15; // score = +15 urgency\n  reasons.push('urgency'); // reasons = +urgency\n} // if = end urgency\n// Cap score at 100 // score = capped\nif (score > 100) { // if = cap check\n  score = 100; // score = capped 100\n} // if = end cap\n// Assign tier from score // tier = Hot/Warm/Cold\nconst tier = score >= 70 ? 'Hot' : score >= 40 ? 'Warm' : 'Cold'; // tier = Hot/Warm/Cold\n// Return Intake fields + score // return = 1 item out\nreturn [{ // return = 1 item out\n  json: { // json = payload start\n    ...$json, // spread = preserve Intake fields\n    lead_score: score, // lead_score = deterministic score\n    score_tier: tier, // score_tier = Hot/Warm/Cold\n    score_reasons: reasons, // score_reasons = why list\n    scoring_stub: true, // scoring_stub = stub marker\n    next_step: 'supabase_insert_stub', // next_step = next stub\n  }, // json = payload end\n}]; // return = end"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1696,
+        96
+      ],
+      "id": "6cacae6a-8576-4d6c-8d11-3b0bb8835d48",
+      "name": "Scoring Stub"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Insert lead once, duplicate returns the existing row unchanged\nINSERT INTO public.day14_leads (business_id, external_ref, message, language, idempotency_key, route, confidence, lead_score, score_tier, score_reasons, intake_status) -- columns = 11 lead fields\nVALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb, $11) -- values = 11 params, $10 cast to jsonb\n-- On duplicate, no-op update forces RETURNING to return the original row\nON CONFLICT (idempotency_key) DO UPDATE SET external_ref = EXCLUDED.external_ref -- conflict = preserve original lead, no duplicate row\nRETURNING id, business_id, external_ref, message, language, idempotency_key, route, confidence, lead_score, score_tier, score_reasons, intake_status, created_at, (xmax = 0) AS is_new; -- return = full row plus is_new flag",
+        "options": {
+          "queryReplacement": "=$1 {{ $json.business_id }} â€” business_id \n$2 {{ $json.external_ref }} â€” external_ref \n$3 {{ $json.message }} â€” message \n$4 {{ $json.language }} â€” language \n$5 {{ $json.idempotency_key }} â€” idempotency_key \n$6 {{ $json.route }} â€” route \n$7 {{ $json.confidence }} â€” confidence \n$8 {{ $json.lead_score }} â€” lead_score \n$9 {{ $json.score_tier }} â€” score_tier \n$10 {{ JSON.stringify($json.score_reasons) }} â€” score_reasons as JSON string \n$11 {{ $json.intake_status }} â€” intake_status"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        2064,
+        96
+      ],
+      "id": "87643a46-d696-435c-914b-87e741263987",
+      "name": "Insert Lead",
+      "credentials": {
+        "postgres": {
+          "id": "REPLACE_ME",
+          "name": "REPLACE_ME_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Validate Input').first().json.message }}",
+        "options": {
+          "systemMessage": "You are Finance RAG Agent for Dubai real estate. Use finance_docs_search tool first. Tool returns plain finance doc text. Answer ONLY from returned text. Never invent fees, rates, or dates. After tool result, always output a final answer text. Never return empty text. If returned text contains the asked fee, rate, or amount, answer directly with those numbers in the same language as the user message, en or ar. If returned text does not answer the question, reply: Not in finance docs - needs human. Keep answer short, 2-3 sentences max."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1888,
+        464
+      ],
+      "id": "853d7e44-3f49-4eea-8dc9-fb3876b16258",
+      "name": "Finance RAG Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {
+          "maxOutputTokens": 500,
+          "temperature": 0
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1840,
+        672
+      ],
+      "id": "9b346e0d-fe09-406b-83ca-699ef727142f",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "REPLACE_ME",
+          "name": "REPLACE_ME_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Search Dubai real estate finance docs for registration fees, payment plans, DLD fees, service charges. Use for any finance question.",
+        "tableName": {
+          "__rl": true,
+          "value": "day14_finance_docs",
+          "mode": "list",
+          "cachedResultName": "day14_finance_docs"
+        },
+        "topK": 1,
+        "includeDocumentMetadata": false,
+        "options": {
+          "queryName": "match_documents",
+          "metadata": {
+            "metadataValues": []
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.4,
+      "position": [
+        1984,
+        688
+      ],
+      "id": "1cb8fd04-286f-448e-a00c-c006c278f88d",
+      "name": "finance_docs_search",
+      "credentials": {
+        "supabaseApi": {
+          "id": "REPLACE_ME",
+          "name": "REPLACE_ME_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        2096,
+        832
+      ],
+      "id": "2e822792-9907-4654-96a1-544eceb12c6e",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "REPLACE_ME",
+          "name": "REPLACE_ME_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get validated input for business_id and external_ref\nconst input = $('Validate Input').first().json; // input from Validate Input\n// Get Switch raw json, it holds Supervisor output\nconst switchRaw = $('Switch by Route').first().json; // raw from Switch\n// Unwrap Supervisor, it is under .output due to Structured Output Parser\nconst supervisor = switchRaw.output || switchRaw; // unwrapped supervisor\n// Get finance agent answer, it is in output field\nconst finance = $('Finance RAG Agent').first().json; // finance from Finance RAG Agent\n// Get finance text or empty string if missing, trim spaces\nconst financeText = (finance?.output || \"\").trim(); // empty stays empty after trim\n// If finance text is empty, use fallback text, never return empty reply\nconst replyDraft = financeText || \"Not in finance docs - needs human.\"; // fallback when Gemini returns 0 tokens\n// If finance text exists, keep supervisor needs_human, if empty force true\nconst needsHumanFinal = financeText ? (supervisor.needs_human || false) : true; // empty = needs human\n// Return one merged item for Respond to Webhook\nreturn [ // start return array\n  { // Start merged item\n    json: { // Start merged json\n      business_id: input.business_id, // Business id from Validate Input\n      external_ref: input.external_ref, // External ref from Validate Input\n      route: supervisor.route, // Route from Supervisor unwrapped\n      confidence: supervisor.confidence, // Confidence from Supervisor unwrapped\n      language: supervisor.language, // Language from Supervisor unwrapped\n      reason: supervisor.reason, // Reason from Supervisor unwrapped\n      needs_human: needsHumanFinal, // Guarded needs_human, true if empty\n      reply_draft: replyDraft // Guarded reply, never empty\n    } // End merged json\n  } // End merged item\n]; // End return"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2384,
+        464
+      ],
+      "id": "18f161ec-ec5d-4398-9b48-7522271a38fb",
+      "name": "Merge Finance Output"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get validated input for business_id and external_ref\nconst input = $('Validate Input').first().json;\n// Get Switch raw json, it holds Supervisor output\nconst switchRaw = $('Switch by Route'lead-'toqeer.digitizer+' + $json.external_ref + '@example.com' }}",
+        "additionalFields": {
+          "companyName": "={{ $json.business_id }}",
+          "firstName": "Demo",
+          "lastName": "={{ $json.external_ref }}",
+          "lifeCycleStage": "lead"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.3,
+      "position": [
+        1696,
+        -96
+      ],
+      "id": "d3e6dc77-b2ab-41d5-9324-c6fda7702268",
+      "name": "HubSpot Create Contact",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "REPLACE_ME",
+          "name": "REPLACE_ME_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get validated input for business_id and external_ref\nconst input = $('Validate Input').first().json;\n// Get Switch raw json, it holds Supervisor output\nconst switchRaw = $('Switch by Route').first().json;\n// Unwrap Supervisor, it is under .output due to Structured Output Parser\nconst supervisor = switchRaw.output || switchRaw;\n// Get HubSpot Contact and Deal outputs for proof ids\nconst contact = $('HubSpot Create Contact').first().json; // Read Contact output by node name\nconst deal = $input.first().json; // Read Deal output from current input\nconst contactId = contact.vid ?? contact.id; // Use vid first, fallback to id\nconst dealId = deal.dealId ?? deal.id ?? deal.deal_id; // Use dealId first, fallback to id fields\n// Return one merged item for Respond to Webhook\nreturn [\n  { // Start merged item\n    json: { // Start merged json\n      business_id: input.business_id, // Business id from Validate Input\n      external_ref: input.external_ref, // External ref from Validate Input\n      route: supervisor.route, // Route from Supervisor unwrapped\n      confidence: supervisor.confidence, // Confidence from Supervisor unwrapped\n      language: supervisor.language, // Language from Supervisor unwrapped\n      reason: supervisor.reason, // Reason from Supervisor unwrapped\n      needs_human: false, // Dispatch done, no human needed\n      // Reply with CRM id, clean text, no markup\n      reply_draft: 'Dispatch done: HubSpot contact ' + contactId + ', deal ' + dealId, // Reply proves Contact and Deal ids\n      hubspot_id: contactId, // HubSpot Contact id for proof\n      hubspot_deal_id: dealId // HubSpot Deal id for proof\n    } // End merged json\n  } // End merged item\n]; // End return"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2416,
+        -96
+      ],
+      "id": "abd01414-79d5-4197-b363-b45d5459a33b",
+      "name": "Merge Dispatch Output"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get validated input for business_id and external_ref\nconst input = $('Validate Input').first().json;\n// Get Switch raw json, it holds Supervisor output\nconst switchRaw = $('Switch by Route').first().json;\n// Unwrap Supervisor, it is under .output due to Structured Output Parser\nconst supervisor = switchRaw.output || switchRaw;\n// Return one merged item for Respond to Webhook\nreturn [\n  { // Start merged item\n    json: { // Start merged json\n      business_id: input.business_id, // Business id from Validate Input\n      external_ref: input.external_ref, // External ref from Validate Input\n      route: supervisor.route, // Route from Supervisor unwrapped\n      confidence: supervisor.confidence, // Confidence from Supervisor unwrapped\n      language: supervisor.language, // Language from Supervisor unwrapped\n      reason: supervisor.reason, // Reason from Supervisor unwrapped\n      needs_human: true, // Unknown always needs human, force true\n      reply_draft: supervisor.reply_draft // Reply from Supervisor unwrapped\n    } // End merged json\n  } // End merged item\n]; // End return"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        336
+      ],
+      "id": "6fd1a62d-d4f3-4d75-a449-69f9a49deb03",
+      "name": "Merge Unknown Output"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Insert one audit row for this routed or duplicate request\nINSERT INTO public.generic_audit_log (business_id, external_ref, event, route, confidence, language, reason, needs_human, reply_draft) -- columns = audit fields\n-- Use $9 for event so DUPLICATE gets its own audit row instead of overwriting ROUTED\nVALUES ($1, $2, $9, $3, $4, $5, $6, $7, $8) -- values = existing $1 to $8 plus $9 event\n-- Update only when the same business, reference, and event already exist\nON CONFLICT (business_id, external_ref, event) DO UPDATE SET route = EXCLUDED.route, confidence = EXCLUDED.confidence, needs_human = EXCLUDED.needs_human, reply_draft = EXCLUDED.reply_draft -- conflict = same event updates, duplicate event stays separate\n-- Return the response contract plus event and duplicate flag\nRETURNING business_id, external_ref, event, route, confidence, language, reason, needs_human, reply_draft, (event = 'DUPLICATE') AS duplicate; -- return = audit row plus duplicate flag",
+        "options": {
+          "queryReplacement": "=$1: {{ $json.business_id }}\n$2: {{ $json.external_ref }}\n$3: {{ $json.route }}\n$4: {{ $json.confidence }}\n$5: {{ $json.language }}\n$6: {{ $json.reason }}\n$7: {{ $json.needs_human }}\n$8: {{ $json.reply_draft }}\n$9: {{ $json.event || 'ROUTED' }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        2640,
+        144
+      ],
+      "id": "8c1f405a-432b-4737-bdf9-b0007894a674",
+      "name": "Log Audit",
+      "credentials": {
+        "postgres": {
+          "id": "REPLACE_ME",
+          "name": "REPLACE_ME_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get first row from Log Audit, it holds the 10 fields we returned\nconst row = $('Log Audit').first().json; // row = Log Audit returned row\n// Return one item for Respond to Webhook\nreturn [ // return = one item out\n  { // Start merged item\n    json: { // Start merged json\n      business_id: row.business_id, // Business id from audit row\n      external_ref: row.external_ref, // External ref from audit row\n      route: row.route, // Route from audit row\n      confidence: row.confidence, // Confidence from audit row\n      language: row.language, // Language from audit row\n      reason: row.reason, // Reason from audit row\n      needs_human: row.needs_human, // Needs human from audit row\n      reply_draft: row.reply_draft, // Reply from audit row, comma added for next fields\n      event: row.event ?? 'ROUTED', // Event from audit row, ROUTED or DUPLICATE\n      duplicate: row.duplicate ?? false // Duplicate flag from audit row, true only for duplicate intake\n    } // End merged json\n  } // End merged item\n]; // End return"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2864,
+        144
+      ],
+      "id": "d9e5c4a0-902c-4841-99d5-8af5f4d7f098",
+      "name": "Restore Response"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get validated input for business_id and external_ref\nconst input = $('Validate Input').first().json; // input = Validate Input output\n// Get Switch raw json because it holds Supervisor output\nconst switchRaw = $('Switch by Route').first().json; // switchRaw = Switch output\n// Unwrap Supervisor because Structured Output Parser puts it under output\nconst supervisor = switchRaw.output || switchRaw; // supervisor = unwrapped Supervisor output\n// Get Insert Lead output because it holds the is_new flag\nconst inserted = $json; // inserted = Insert Lead returned row\n// Convert is_new to a real boolean because Postgres may return boolean or text\nconst isNew = inserted.is_new === true || inserted.is_new === 'true' || inserted.is_new === 't'; // isNew = true only on first insert\n// Build reason so duplicate is explicit in the response and audit\nconst reason = isNew ? supervisor.reason : 'Duplicate external_ref, existing lead returned'; // reason = Supervisor reason or duplicate reason\n// Build reply so duplicate does not look like a new lead\nconst replyDraft = isNew ? supervisor.reply_draft : 'Duplicate - already received'; // replyDraft = Supervisor reply or duplicate reply\n// Return one merged item for Log Audit\nreturn [ // return = one item out\n  { // item = merged item start\n    json: { // json = merged payload start\n      business_id: input.business_id, // business_id = from Validate Input\n      external_ref: input.external_ref, // external_ref = from Validate Input\n      route: supervisor.route, // route = from Supervisor\n      confidence: supervisor.confidence, // confidence = from Supervisor\n      language: supervisor.language, // language = from Supervisor\n      reason: reason, // reason = new lead reason or duplicate reason\n      needs_human: supervisor.needs_human, // needs_human = from Supervisor\n      reply_draft: replyDraft, // reply_draft = new lead reply or duplicate reply\n      duplicate: !isNew, // duplicate = true when is_new is false\n      is_new: isNew, // is_new = first insert flag from Insert Lead\n      lead_score: inserted.lead_score, // lead_score = stored score from Insert Lead\n      score_tier: inserted.score_tier, // score_tier = stored tier from Insert Lead\n      event: isNew ? 'ROUTED' : 'DUPLICATE' // event = audit event for Log Audit\n    } // json = merged payload end\n  } // item = merged item end\n]; // return = end"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2416,
+        96
+      ],
+      "id": "155f17e7-8eb1-46dc-92b2-29089a6aeb1e",
+      "name": "Merge Intake Output"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get validated input for language fallback if Supervisor fails\nconst input = $('Validate Input').first().json; // input = cleaned webhook fields\n// Get Supervisor raw output, may contain error if Gemini failed\nconst raw = $('Supervisor Agent').first().json; // raw = Supervisor node output wrapper\n// Set Supervisor SLA timeout after Arabic latency proof, was 8000ms and discarded correct route\nconst TIMEOUT_MS = 20000; // TIMEOUT_MS = max allowed Supervisor elapsed time\n// Calculate elapsed time from Validate Input start to now\nconst elapsed = Date.now() - (input.started_ms || Date.now()); // elapsed = now minus started_ms\n// Check if Supervisor failed or returned no output\nconst failed = Boolean(raw.error || !raw.output); // failed = true on error or missing output\n// Check if Supervisor exceeded tuned SLA timeout\nconst timedOut = elapsed > TIMEOUT_MS; // timedOut = true only over 20000ms\n// Return fallback if Supervisor failed or timed out\nif (failed || timedOut) { // Start fallback if failure or timeout\n  // Return fallback wrapped in .output to keep Switch and Merges unchanged\n  return [\n    { // Start fallback item\n      json: { // Start fallback json\n        elapsed_ms: elapsed, // elapsed_ms = Supervisor latency for debugging\n        output: { // Start Supervisor output wrapper\n          route: 'unknown', // Force unknown when Supervisor fails or times out\n          confidence: 0, // Zero confidence because route was not accepted\n          language: input.language, // Language from Validate Input\n          reason: failed ? 'Supervisor failed, escalated to human' : `Supervisor timeout over ${TIMEOUT_MS}ms, escalated to human`, // Reason separates failure from timeout\n          needs_human: true, // Always needs human on failure or timeout\n          reply_draft: 'Sorry, we could not process this now. A human will follow up shortly.' // Safe reply\n        } // End Supervisor output wrapper\n      } // End fallback json\n    } // End fallback item\n  ]; // End fallback return\n} // End failure check\n// Unwrap Supervisor output, it is under .output due to Parser\nconst supervisor = raw.output; // supervisor = parsed route object\n// Copy route so gate can force unknown on low confidence\nlet route = supervisor.route; // route starts as Supervisor route\n// Copy needs_human so gate can force human review\nlet needs_human = supervisor.needs_human; // needs_human starts as Supervisor value\n// Copy reason so gate can replace it on low confidence\nlet reason = supervisor.reason; // reason starts as Supervisor reason\n// Copy reply draft so gate can replace it on low confidence\nlet reply_draft = supervisor.reply_draft; // reply_draft starts as Supervisor reply\n// If confidence is below 0.5, force unknown and human review\nif (supervisor.confidence < 0.5) { // Start low-confidence check\n  route = 'unknown'; // Force unknown on low confidence\n  needs_human = true; // Force human on low confidence\n  reason = `Low confidence ${supervisor.confidence} below 0.5, escalated to human`; // Reason explains gate decision for audit\n  reply_draft = 'Sorry, we could not process this now. A human will follow up shortly.'; // Safe reply replaces low-confidence draft\n} // End low-confidence check\n// Return gated output wrapped in .output to keep Switch and Merges unchanged\nreturn [\n  { // Start gated item\n    json: { // Start gated json\n      elapsed_ms: elapsed, // elapsed_ms = Supervisor latency for debugging\n      output: { // Start Supervisor output wrapper\n        route: route, // Gated route, may be forced to unknown\n        confidence: supervisor.confidence, // Original confidence\n        language: supervisor.language, // Original language\n        reason: reason, // Gated reason, replaced on low confidence\n        needs_human: needs_human, // Gated needs_human, may be forced true\n        reply_draft: reply_draft // Gated reply, replaced on low confidence\n      } // End Supervisor output wrapper\n    } // End gated json\n  } // End gated item\n]; // End gated return"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1024,
+        320
+      ],
+      "id": "ae822a4f-4d8e-4d6c-834b-7060b3b74827",
+      "name": "Confidence Gate"
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "resource": "deal",
+        "stage": "REPLACE_ME_STAGE",
+        "additionalFields": {
+          "associatedVids": "={{ [$('HubSpot Create Contact').first().json.vid] }}",
+          "dealName": "={{ 'Day14 Dispatch - ' + $('Validate Input').first().json.external_ref }}"
+        }
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.3,
+      "position": [
+        2064,
+        -96
+      ],
+      "id": "13b35970-d98f-4e5e-a86c-66bfba7507ec",
+      "name": "HubSpot Create Deal",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "REPLACE_ME",
+          "name": "REPLACE_ME_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Day 14 Multi-Agent Supervisor\n**Bounded routing, deterministic branches, audit first**\n- Routes intake, finance RAG, dispatch, unknown\n- Eval: route 39/40, grounded 33/40, passed 30/40\n- Setup: configure credentials and database before publish",
+        "height": 272,
+        "width": 320,
+        "color": "#FFE74D"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        96,
+        -80
+      ],
+      "typeVersion": 1,
+      "id": "395dcf9c-f562-46d6-b8e5-3e2d01b6266d",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## 1 Â· Entry + Validation\n**No model call on invalid input**\n- Required fields checked first\n- Invalid request returns immediately",
+        "height": 144,
+        "width": 304,
+        "color": "#FFFFFF"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        16,
+        400
+      ],
+      "typeVersion": 1,
+      "id": "ba963bbf-fffc-4da8-9976-2cf8dd038fdc",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## 2 Â· Supervisor + Confidence Gate\n**Classifier only, no free execution**\n- Structured route + confidence\n- Low confidence goes to human fallback",
+        "height": 128,
+        "width": 400,
+        "color": "#FFFFFF"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        640,
+        128
+      ],
+      "typeVersion": 1,
+      "id": "bde80fb7-bfc6-4c89-9612-18ed5b90b5d0",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## 3 Â· Dispatch Branch\n**Deterministic CRM write**\n- Create contact, then deal\n- Merge normalized branch output",
+        "height": 128,
+        "width": 272,
+        "color": "#FFFFFF"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1472,
+        -240
+      ],
+      "typeVersion": 1,
+      "id": "5eeaddee-e5cc-4929-8d92-62e6c5a394fa",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## 4 Â· Intake + Scoring\n**Idempotent lead insert**\n- Score before database write\n- Duplicate key returns is_new false",
+        "height": 144,
+        "width": 272,
+        "color": "#FFFFFF"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1488,
+        256
+      ],
+      "typeVersion": 1,
+      "id": "4326b364-7f77-40cb-9426-2c4c7a61900b",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "## 5 Â· Finance RAG Agent\n**Grounded EN + AR answers**\n- Vector search over finance docs\n- Empty retrieval returns human fallback",
+        "height": 144,
+        "width": 304,
+        "color": "#FFFFFF"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2256,
+        640
+      ],
+      "typeVersion": 1,
+      "id": "33eadec2-070f-46ee-8834-f160f5fe87b7",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "content": "## 6 Â· Fallback + Audit + Response\n**One exit path**\n- Unknown route merges here\n- Audit log before webhook response",
+        "height": 128,
+        "width": 384,
+        "color": "#FFFFFF"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2640,
+        -32
+      ],
+      "typeVersion": 1,
+      "id": "057ee5ba-b482-4dd7-a69d-9467e502ae84",
+      "name": "Sticky Note6"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Is Valid": {
+      "main": [
+        [
+          {
+            "node": "Supervisor Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Invalid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supervisor Agent": {
+      "main": [
+        [
+          {
+            "node": "Confidence Gate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Supervisor Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Supervisor Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch by Route": {
+      "main": [
+        [
+          {
+            "node": "Intake Stub",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Finance RAG Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Dispatch Stub",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge Unknown Output",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Invalid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Intake Stub": {
+      "main": [
+        [
+          {
+            "node": "Scoring Stub",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Input": {
+      "main": [
+        [
+          {
+            "node": "IF Is Valid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scoring Stub": {
+      "main": [
+        [
+          {
+            "node": "Insert Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Lead": {
+      "main": [
+        [
+          {
+            "node": "Merge Intake Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finance RAG Agent": {
+      "main": [
+        [
+          {
+            "node": "Merge Finance Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Finance RAG Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "finance_docs_search": {
+      "ai_tool": [
+        [
+          {
+            "node": "Finance RAG Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "finance_docs_search",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Finance Output": {
+      "main": [
+        [
+          {
+            "node": "Log Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dispatch Stub": {
+      "main": [
+        [
+          {
+            "node": "HubSpot Create Contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HubSpot Create Contact": {
+      "main": [
+        [
+          {
+            "node": "HubSpot Create Deal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Dispatch Output": {
+      "main": [
+        [
+          {
+            "node": "Log Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Unknown Output": {
+      "main": [
+        [
+          {
+            "node": "Log Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Audit": {
+      "main": [
+        [
+          {
+            "node": "Restore Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Restore Response": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Intake Output": {
+      "main": [
+        [
+          {
+            "node": "Log Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confidence Gate": {
+      "main": [
+        [
+          {
+            "node": "Switch by Route",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HubSpot Create Deal": {
+      "main": [
+        [
+          {
+            "node": "Merge Dispatch Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "REPLACE_ME",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "REPLACE_ME"
+  },
+  "nodeGroups": [],
+  "id": "qMExPiOIa30BNzej",
+  "tags": []
+}
+
+
