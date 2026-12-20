@@ -1,24 +1,26 @@
 # ✅🧠 Day14-Multi-Agent-Supervisor-DXB - Enterprise Dubai Deal Desk - FREE Stack
 
-![n8n 2.47.4](https://img.shields.io/badge/n8n-2.47.4-orange)
-![Supabase pgvector](https://img.shields.io/badge/Supabase-pgvector-green)
-![Gemini Flash Lite](https://img.shields.io/badge/Gemini-Flash_Lite-blue)
-![MCP read only](https://img.shields.io/badge/MCP-read_only-purple)
-![Multi Agent Supervisor](https://img.shields.io/badge/Multi_Agent-Supervisor-teal)
-![Finance RAG EN AR](https://img.shields.io/badge/Finance_RAG-EN%2FAR-blue)
-![Idempotency UNIQUE](https://img.shields.io/badge/Idempotency-UNIQUE-green)
-![【entity-HubSpot¦canonical_name=HubSpot】 Dispatch](https://img.shields.io/badge/HubSpot-Dispatch-orange)
-![Eval 40 questions](https://img.shields.io/badge/Eval-40_questions-red)
-![Route 39/40](https://img.shields.io/badge/Route-39%2F40-brightgreen)
-![Grounded 82.5%](https://img.shields.io/badge/Grounded-82.5%25-yellow)
-![Faithfulness 80%](https://img.shields.io/badge/Faithfulness-80%25-yellowgreen)
-![Passed 75%](https://img.shields.io/badge/Passed-75%25-orange)
-![Confidence Gate](https://img.shields.io/badge/Confidence-Gate-blue)
-![Human Fallback](https://img.shields.io/badge/Human-Fallback-purple)
-![Audit Log](https://img.shields.io/badge/Audit-Log-grey)
-![No Duplicate Lead](https://img.shields.io/badge/No_Duplicate-Lead-green)
-![FREE Stack](https://img.shields.io/badge/FREE-Stack-black)
-![Dubai UAE](https://img.shields.io/badge/Dubai-UAE-blue)
+![n8n 2.47.4](https://img.shields.io/badge/n8n-2.47.4-EA4B71?style=flat-square&logo=n8n&logoColor=white)
+![Supabase pgvector](https://img.shields.io/badge/Supabase-pgvector-3FCF8E?style=flat-square&logo=supabase&logoColor=white)
+![Gemini Flash Lite](https://img.shields.io/badge/Gemini-Flash_Lite-8E75B2?style=flat-square&logo=googlegemini&logoColor=white)
+![MCP read only](https://img.shields.io/badge/MCP-read_only-111827?style=flat-square&logo=modelcontextprotocol&logoColor=white)
+![Dispatch](https://img.shields.io/badge/HubSpot-Dispatch-FF7A59?style=flat-square&logo=hubspot&logoColor=white)
+![Docker 4.99.0](https://img.shields.io/badge/Docker-4.99.0-2496ED?style=flat-square&logo=docker&logoColor=white)
+![PostgreSQL pgvector](https://img.shields.io/badge/PostgreSQL-pgvector-4169E1?style=flat-square&logo=postgresql&logoColor=white)
+![Multi Agent Supervisor](https://img.shields.io/badge/Multi_Agent-Supervisor-teal?style=flat-square)
+![Finance RAG EN AR](https://img.shields.io/badge/Finance_RAG-EN%2FAR-blue?style=flat-square)
+![Idempotency UNIQUE](https://img.shields.io/badge/Idempotency-UNIQUE-green?style=flat-square)
+![Eval 40 questions](https://img.shields.io/badge/Eval-40_questions-red?style=flat-square)
+![Route 39/40](https://img.shields.io/badge/Route-39%2F40-brightgreen?style=flat-square)
+![Grounded 82.5%](https://img.shields.io/badge/Grounded-82.5%25-yellow?style=flat-square)
+![Faithfulness 80%](https://img.shields.io/badge/Faithfulness-80%25-yellowgreen?style=flat-square)
+![Passed 75%](https://img.shields.io/badge/Passed-75%25-orange?style=flat-square)
+![Confidence Gate](https://img.shields.io/badge/Confidence-Gate-blue?style=flat-square)
+![Human Fallback](https://img.shields.io/badge/Human-Fallback-purple?style=flat-square)
+![Audit Log](https://img.shields.io/badge/Audit-Log-grey?style=flat-square)
+![No Duplicate Lead](https://img.shields.io/badge/No_Duplicate-Lead-green?style=flat-square)
+![FREE Stack](https://img.shields.io/badge/FREE-Stack-black?style=flat-square)
+![Dubai UAE](https://img.shields.io/badge/Dubai-UAE-blue?style=flat-square)
 
 Bounded supervisor routing with deterministic branches, finance RAG in English and Arabic, idempotent lead intake, CRM dispatch, audit logging, and a read-only MCP server proof.
 
@@ -40,6 +42,16 @@ Bounded supervisor routing with deterministic branches, finance RAG in English a
 - 📊 **Eval Harness - NEW Day 14** - 40 finance questions, 20 English and 20 Arabic, human judged for grounded and faithfulness.
 
 ## 🏗 Architecture - Day 14
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="screenshots/00-architecture-day14-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="screenshots/00-architecture-day14-light.png">
+  <img alt="Day 14 Multi-Agent Supervisor architecture" src="screenshots/00-architecture-day14-dark.png">
+</picture>
+
+<details>
+<summary>Mermaid architecture fallback</summary>
+</details>
 
 ```mermaid
 flowchart TD
