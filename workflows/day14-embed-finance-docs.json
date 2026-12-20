@@ -1,0 +1,169 @@
+﻿{
+  "name": "Day14-Embed-Finance-Docs",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "11a14ce4-ae2e-44ed-840b-f5ddd84c838b",
+      "name": "When clicking â€˜Execute workflowâ€™"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": {
+          "__rl": true,
+          "value": "day14_finance_docs",
+          "mode": "list",
+          "cachedResultName": "day14_finance_docs"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "9ba08999-a082-434a-9772-70fbed9cf852",
+      "name": "Supabase Vector Store",
+      "credentials": {
+        "supabaseApi": {
+          "id": "REPLACE_ME",
+          "name": "REPLACE_ME_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.content }}",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "doc_key",
+                "value": "={{ $json.doc_key }}"
+              },
+              {
+                "name": "language",
+                "value": "={{ $json.language }}"
+              },
+              {
+                "name": "business_id",
+                "value": "={{ $json.business_id }}"
+              },
+              {
+                "name": "title",
+                "value": "={{ $json.title }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        592,
+        240
+      ],
+      "id": "602654a1-6fbf-402b-9767-59e28534e76b",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        448,
+        272
+      ],
+      "id": "68024479-4614-4721-baf7-96f21d5e15d8",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "REPLACE_ME",
+          "name": "REPLACE_ME_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Return 4 finance docs as n8n items for Vector Store\nreturn [\n  // Start array of 4 docs\n  { // Start doc 1, registration fees EN\n    json: { // Start json for doc 1\n      content: \"Dubai Land Department registration fee is 4% of the property price plus AED 580 admin fee. Paid at transfer of ownership.\", // Doc 1 content, used for embedding\n      business_id: \"demo-biz\", // Doc 1 business filter\n      doc_key: \"reg_fees_en\", // Doc 1 unique key\n      language: \"en\", // Doc 1 language\n      title: \"Registration Fees\", // Doc 1 title\n      metadata: { // Doc 1 metadata, read by trigger\n        title: \"Registration Fees\", // Metadata title\n        doc_key: \"reg_fees_en\", // Metadata key\n        language: \"en\", // Metadata language\n        business_id: \"demo-biz\" // Metadata business\n      } // End metadata doc 1\n    } // End json doc 1\n  }, // End doc 1\n  { // Start doc 2, registration fees AR\n    json: { // Start json for doc 2\n      content: \"Ø±Ø³ÙˆÙ… Ø§Ù„ØªØ³Ø¬ÙŠÙ„ ÙÙŠ Ø¯Ø§Ø¦Ø±Ø© Ø§Ù„Ø£Ø±Ø§Ø¶ÙŠ ÙˆØ§Ù„Ø£Ù…Ù„Ø§Ùƒ ÙÙŠ Ø¯Ø¨ÙŠ Ù‡ÙŠ 4% Ù…Ù† Ø³Ø¹Ø± Ø§Ù„Ø¹Ù‚Ø§Ø± Ø¨Ø§Ù„Ø¥Ø¶Ø§ÙØ© Ø¥Ù„Ù‰ Ø±Ø³ÙˆÙ… Ø¥Ø¯Ø§Ø±ÙŠØ© Ø¨Ù‚ÙŠÙ…Ø© 580 Ø¯Ø±Ù‡Ù… Ø¥Ù…Ø§Ø±Ø§ØªÙŠ. ØªÙØ¯ÙØ¹ Ø¹Ù†Ø¯ Ù†Ù‚Ù„ Ø§Ù„Ù…Ù„ÙƒÙŠØ©.\", // Doc 2 content in Arabic\n      business_id: \"demo-biz\", // Doc 2 business filter\n      doc_key: \"reg_fees_ar\", // Doc 2 unique key\n      language: \"ar\", // Doc 2 language\n      title: \"Ø±Ø³ÙˆÙ… Ø§Ù„ØªØ³Ø¬ÙŠÙ„\", // Doc 2 title\n      metadata: { // Doc 2 metadata, read by trigger\n        title: \"Ø±Ø³ÙˆÙ… Ø§Ù„ØªØ³Ø¬ÙŠÙ„\", // Metadata title\n        doc_key: \"reg_fees_ar\", // Metadata key\n        language: \"ar\", // Metadata language\n        business_id: \"demo-biz\" // Metadata business\n      } // End metadata doc 2\n    } // End json doc 2\n  }, // End doc 2\n  { // Start doc 3, payment plan EN\n    json: { // Start json for doc 3\n      content: \"Payment plan: 10% booking, 40% during construction in monthly installments, 50% on handover. No interest charged by developer, post-handover plan available for 2 years.\", // Doc 3 content\n      business_id: \"demo-biz\", // Doc 3 business filter\n      doc_key: \"payment_plan_en\", // Doc 3 unique key\n      language: \"en\", // Doc 3 language\n      title: \"Payment Plan\", // Doc 3 title\n      metadata: { // Doc 3 metadata, read by trigger\n        title: \"Payment Plan\", // Metadata title\n        doc_key: \"payment_plan_en\", // Metadata key\n        language: \"en\", // Metadata language\n        business_id: \"demo-biz\" // Metadata business\n      } // End metadata doc 3\n    } // End json doc 3\n  }, // End doc 3\n  { // Start doc 4, mortgage EN\n    json: { // Start json for doc 4\n      content: \"Mortgage: UAE residents can borrow up to 80% for first property under AED 5M, 70% above. Expats up to 75%. Minimum salary AED 15000, 25% down payment, bank charges 1% arrangement fee.\", // Doc 4 content\n      business_id: \"demo-biz\", // Doc 4 business filter\n      doc_key: \"mortgage_en\", // Doc 4 unique key\n      language: \"en\", // Doc 4 language\n      title: \"Mortgage\", // Doc 4 title\n      metadata: { // Doc 4 metadata, read by trigger\n        title: \"Mortgage\", // Metadata title\n        doc_key: \"mortgage_en\", // Metadata key\n        language: \"en\", // Metadata language\n        business_id: \"demo-biz\" // Metadata business\n      } // End metadata doc 4\n    } // End json doc 4\n  } // End doc 4\n]; // End return array"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "45d58fea-7a2b-4cc9-80c4-06b2c495a181",
+      "name": "Seed 4 docs"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking â€˜Execute workflowâ€™": {
+      "main": [
+        [
+          {
+            "node": "Seed 4 docs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Seed 4 docs": {
+      "main": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "REPLACE_ME",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "REPLACE_ME"
+  },
+  "nodeGroups": [],
+  "id": "Ln3Q6dqsjhpj3OiT",
+  "tags": []
+}
+

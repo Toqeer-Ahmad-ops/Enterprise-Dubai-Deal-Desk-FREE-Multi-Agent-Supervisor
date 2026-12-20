@@ -1,0 +1,179 @@
+﻿{
+    "name":  "Day14-Seed-Finance-Docs-Extra-3",
+    "nodes":  [
+                  {
+                      "parameters":  {
+
+                                     },
+                      "type":  "n8n-nodes-base.manualTrigger",
+                      "typeVersion":  1,
+                      "position":  [
+                                       -288,
+                                       -128
+                                   ],
+                      "id":  "de761253-3801-43cd-bb24-e5cc246c12e9",
+                      "name":  "When clicking â€˜Execute workflowâ€™"
+                  },
+                  {
+                      "parameters":  {
+                                         "mode":  "insert",
+                                         "tableName":  {
+                                                           "__rl":  true,
+                                                           "value":  "day14_finance_docs",
+                                                           "mode":  "list",
+                                                           "cachedResultName":  "day14_finance_docs"
+                                                       },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+                      "typeVersion":  1.4,
+                      "position":  [
+                                       160,
+                                       -128
+                                   ],
+                      "id":  "b9d66bc1-0378-418e-ad6e-d5c52e31d2a5",
+                      "name":  "Supabase Vector Store",
+                      "credentials":  {
+                                          "supabaseApi":  {
+                                                              "id":  "REPLACE_ME_CREDENTIAL",
+                                                              "name":  "REPLACE_ME_CREDENTIAL"
+                                                          }
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "jsonMode":  "expressionData",
+                                         "jsonData":  "={{ $json.content }}",
+                                         "options":  {
+                                                         "metadata":  {
+                                                                          "metadataValues":  [
+                                                                                                 {
+                                                                                                     "name":  "doc_key",
+                                                                                                     "value":  "={{ $json.doc_key }}"
+                                                                                                 },
+                                                                                                 {
+                                                                                                     "name":  "language",
+                                                                                                     "value":  "={{ $json.language }}"
+                                                                                                 },
+                                                                                                 {
+                                                                                                     "name":  "business_id",
+                                                                                                     "value":  "={{ $json.business_id }}"
+                                                                                                 },
+                                                                                                 {
+                                                                                                     "name":  "title",
+                                                                                                     "value":  "={{ $json.title }}"
+                                                                                                 }
+                                                                                             ]
+                                                                      }
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+                      "typeVersion":  1.1,
+                      "position":  [
+                                       304,
+                                       112
+                                   ],
+                      "id":  "1293becf-2790-47e7-8afc-f661cb20ddc5",
+                      "name":  "Default Data Loader"
+                  },
+                  {
+                      "parameters":  {
+
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+                      "typeVersion":  1,
+                      "position":  [
+                                       160,
+                                       144
+                                   ],
+                      "id":  "18c4ff7f-ab66-4a7e-856f-ed84c75b8795",
+                      "name":  "Embeddings Google Gemini",
+                      "credentials":  {
+                                          "googlePalmApi":  {
+                                                                "id":  "REPLACE_ME_CREDENTIAL",
+                                                                "name":  "REPLACE_ME_CREDENTIAL"
+                                                            }
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "// Return 3 missing finance docs as n8n items for Vector Store\nreturn [ // Start array of 3 docs\n  { // Start doc 1, service charges EN\n    json: { // Start json for doc 1\n      content: \"Service charges: Dubai property owners pay annual service charges per square foot per year. Service charges are not a fixed AED 580. AED 580 is a DLD admin or title deed fee. The service charge rate varies by building and community, is approved by RERA, and is billed through Mollak. Annual service charge equals the rate per square foot multiplied by the unit area. Monthly equivalent equals annual service charge divided by 12. Service charges cover maintenance, security, cleaning, lifts, pools, gyms, insurance, and common areas. The owner pays service charges.\", // Doc 1 content, used for embedding\n      business_id: \"demo-biz\", // Doc 1 business filter\n      doc_key: \"service_charge_en\", // Doc 1 unique key\n      language: \"en\", // Doc 1 language\n      title: \"Service Charges\", // Doc 1 title\n      metadata: { // Doc 1 metadata, read by trigger\n        title: \"Service Charges\", // Metadata title\n        doc_key: \"service_charge_en\", // Metadata key\n        language: \"en\", // Metadata language\n        business_id: \"demo-biz\" // Metadata business\n      } // End metadata doc 1\n    } // End json doc 1\n  }, // End doc 1\n  { // Start doc 2, service charges AR\n    json: { // Start json for doc 2\n      content: \"Ø±Ø³ÙˆÙ… Ø§Ù„Ø®Ø¯Ù…Ø§Øª: ÙŠØ¯ÙØ¹ Ù…Ø§Ù„Ùƒ Ø§Ù„Ø¹Ù‚Ø§Ø± ÙÙŠ Ø¯Ø¨ÙŠ Ø±Ø³ÙˆÙ… Ø®Ø¯Ù…Ø§Øª Ø³Ù†ÙˆÙŠØ© Ù„Ù„Ù‚Ø¯Ù… Ø§Ù„Ù…Ø±Ø¨Ø¹ Ø³Ù†ÙˆÙŠØ§Ù‹. Ø±Ø³ÙˆÙ… Ø§Ù„Ø®Ø¯Ù…Ø§Øª Ù„ÙŠØ³Øª Ù…Ø¨Ù„ØºØ§Ù‹ Ø«Ø§Ø¨ØªØ§Ù‹ Ø¨Ù‚ÙŠÙ…Ø© 580 Ø¯Ø±Ù‡Ù…. Ù…Ø¨Ù„Øº 580 Ø¯Ø±Ù‡Ù… Ù‡Ùˆ Ø±Ø³ÙˆÙ… Ø¥Ø¯Ø§Ø±ÙŠØ© Ø£Ùˆ Ø±Ø³ÙˆÙ… Ø³Ù†Ø¯ Ù…Ù„ÙƒÙŠØ© Ù„Ø¯Ù‰ Ø¯Ø§Ø¦Ø±Ø© Ø§Ù„Ø£Ø±Ø§Ø¶ÙŠ ÙˆØ§Ù„Ø£Ù…Ù„Ø§Ùƒ. ØªØ®ØªÙ„Ù Ø±Ø³ÙˆÙ… Ø§Ù„Ø®Ø¯Ù…Ø§Øª Ø­Ø³Ø¨ Ø§Ù„Ù…Ø¨Ù†Ù‰ ÙˆØ§Ù„Ù…Ø¬Ù…Ø¹ØŒ ÙˆØªØ¹ØªÙ…Ø¯Ù‡Ø§ Ù…Ø¤Ø³Ø³Ø© Ø§Ù„ØªÙ†Ø¸ÙŠÙ… Ø§Ù„Ø¹Ù‚Ø§Ø±ÙŠ Ø±ÙŠØ±Ø§ØŒ ÙˆØªÙÙÙˆØªØ± Ø¹Ø¨Ø± Ù†Ø¸Ø§Ù… Ù…Ù„Ø§Ùƒ. Ø±Ø³ÙˆÙ… Ø§Ù„Ø®Ø¯Ù…Ø§Øª Ø§Ù„Ø³Ù†ÙˆÙŠØ© ØªØ³Ø§ÙˆÙŠ Ø³Ø¹Ø± Ø§Ù„Ù‚Ø¯Ù… Ø§Ù„Ù…Ø±Ø¨Ø¹ Ù…Ø¶Ø±ÙˆØ¨Ø§Ù‹ ÙÙŠ Ù…Ø³Ø§Ø­Ø© Ø§Ù„ÙˆØ­Ø¯Ø©. Ù…Ø§ ÙŠØ¹Ø§Ø¯Ù„Ù‡Ø§ Ø´Ù‡Ø±ÙŠØ§Ù‹ ÙŠØ³Ø§ÙˆÙŠ Ø§Ù„Ø±Ø³ÙˆÙ… Ø§Ù„Ø³Ù†ÙˆÙŠØ© Ù…Ù‚Ø³ÙˆÙ…Ø© Ø¹Ù„Ù‰ 12. ØªØ´Ù…Ù„ Ø±Ø³ÙˆÙ… Ø§Ù„Ø®Ø¯Ù…Ø§Øª Ø§Ù„ØµÙŠØ§Ù†Ø© ÙˆØ§Ù„Ø£Ù…Ù† ÙˆØ§Ù„ØªÙ†Ø¸ÙŠÙ ÙˆØ§Ù„Ù…ØµØ§Ø¹Ø¯ ÙˆØ§Ù„Ù…Ø³Ø§Ø¨Ø­ ÙˆØ§Ù„ØµØ§Ù„Ø§Øª Ø§Ù„Ø±ÙŠØ§Ø¶ÙŠØ© ÙˆØ§Ù„ØªØ£Ù…ÙŠÙ† ÙˆØ§Ù„Ù…Ù†Ø§Ø·Ù‚ Ø§Ù„Ù…Ø´ØªØ±ÙƒØ©. Ø§Ù„Ù…Ø§Ù„Ùƒ Ù‡Ùˆ Ù…Ù† ÙŠØ¯ÙØ¹ Ø±Ø³ÙˆÙ… Ø§Ù„Ø®Ø¯Ù…Ø§Øª.\", // Doc 2 content in Arabic\n      business_id: \"demo-biz\", // Doc 2 business filter\n      doc_key: \"service_charge_ar\", // Doc 2 unique key\n      language: \"ar\", // Doc 2 language\n      title: \"Ø±Ø³ÙˆÙ… Ø§Ù„Ø®Ø¯Ù…Ø§Øª\", // Doc 2 title\n      metadata: { // Doc 2 metadata, read by trigger\n        title: \"Ø±Ø³ÙˆÙ… Ø§Ù„Ø®Ø¯Ù…Ø§Øª\", // Metadata title\n        doc_key: \"service_charge_ar\", // Metadata key\n        language: \"ar\", // Metadata language\n        business_id: \"demo-biz\" // Metadata business\n      } // End metadata doc 2\n    } // End json doc 2\n  }, // End doc 2\n  { // Start doc 3, payment plan AR\n    json: { // Start json for doc 3\n      content: \"Ø®Ø·Ø© Ø§Ù„Ø¯ÙØ¹: 10% Ø¹Ù†Ø¯ Ø§Ù„Ø­Ø¬Ø²ØŒ Ùˆ40% Ø£Ø«Ù†Ø§Ø¡ Ø§Ù„Ø¥Ù†Ø´Ø§Ø¡ Ø¹Ù„Ù‰ Ø£Ù‚Ø³Ø§Ø· Ø´Ù‡Ø±ÙŠØ©ØŒ Ùˆ50% Ø¹Ù†Ø¯ Ø§Ù„ØªØ³Ù„ÙŠÙ…. Ù„Ø§ ÙŠÙØ±Ø¶ Ø§Ù„Ù…Ø·ÙˆØ± ÙÙˆØ§Ø¦Ø¯ØŒ ÙˆØªØªÙˆÙØ± Ø®Ø·Ø© Ø¯ÙØ¹ Ø¨Ø¹Ø¯ Ø§Ù„ØªØ³Ù„ÙŠÙ… Ù„Ù…Ø¯Ø© Ø³Ù†ØªÙŠÙ†.\", // Doc 3 content in Arabic\n      business_id: \"demo-biz\", // Doc 3 business filter\n      doc_key: \"payment_plan_ar\", // Doc 3 unique key\n      language: \"ar\", // Doc 3 language\n      title: \"Ø®Ø·Ø© Ø§Ù„Ø¯ÙØ¹\", // Doc 3 title\n      metadata: { // Doc 3 metadata, read by trigger\n        title: \"Ø®Ø·Ø© Ø§Ù„Ø¯ÙØ¹\", // Metadata title\n        doc_key: \"payment_plan_ar\", // Metadata key\n        language: \"ar\", // Metadata language\n        business_id: \"demo-biz\" // Metadata business\n      } // End metadata doc 3\n    } // End json doc 3\n  } // End doc 3\n]; // End return array"
+                                     },
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       -64,
+                                       -128
+                                   ],
+                      "id":  "e12b4e84-5ad9-4f00-919d-e8f1f8120ca9",
+                      "name":  "Seed 3 missing docs"
+                  }
+              ],
+    "pinData":  {
+
+                },
+    "connections":  {
+                        "When clicking â€˜Execute workflowâ€™":  {
+                                                                     "main":  [
+                                                                                  [
+                                                                                      {
+                                                                                          "node":  "Seed 3 missing docs",
+                                                                                          "type":  "main",
+                                                                                          "index":  0
+                                                                                      }
+                                                                                  ]
+                                                                              ]
+                                                                 },
+                        "Default Data Loader":  {
+                                                    "ai_document":  [
+                                                                        [
+                                                                            {
+                                                                                "node":  "Supabase Vector Store",
+                                                                                "type":  "ai_document",
+                                                                                "index":  0
+                                                                            }
+                                                                        ]
+                                                                    ]
+                                                },
+                        "Embeddings Google Gemini":  {
+                                                         "ai_embedding":  [
+                                                                              [
+                                                                                  {
+                                                                                      "node":  "Supabase Vector Store",
+                                                                                      "type":  "ai_embedding",
+                                                                                      "index":  0
+                                                                                  }
+                                                                              ]
+                                                                          ]
+                                                     },
+                        "Seed 3 missing docs":  {
+                                                    "main":  [
+                                                                 [
+                                                                     {
+                                                                         "node":  "Supabase Vector Store",
+                                                                         "type":  "main",
+                                                                         "index":  0
+                                                                     }
+                                                                 ]
+                                                             ]
+                                                }
+                    },
+    "active":  false,
+    "settings":  {
+                     "executionOrder":  "v1",
+                     "binaryMode":  "separate"
+                 },
+    "versionId":  "REPLACE_ME",
+    "meta":  {
+                 "instanceId":  "REPLACE_ME"
+             },
+    "nodeGroups":  [
+
+                   ],
+    "id":  "REPLACE_ME",
+    "tags":  [
+
+             ]
+}

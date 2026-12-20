@@ -1,0 +1,71 @@
+﻿{
+  "name": "Day14-MCP-Server",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "day14-mcp",
+        "instructions": "You are a read-only database tool. Use list_tables to list public tables in Supabase."
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "1e965e94-3128-431d-9ca1-b2c313a0f8e4",
+      "name": "MCP Server Trigger",
+      "webhookId": "REPLACE_ME"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "List public tables in Supabase, read-only",
+        "operation": "executeQuery",
+        "query": "-- List public tables, read-only, no writes\nSELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY table_name; -- list tables",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.9,
+      "position": [
+        96,
+        208
+      ],
+      "id": "2371c7fb-a7c2-4cea-ade9-16ae58800e16",
+      "name": "list_tables",
+      "credentials": {
+        "postgres": {
+          "id": "REPLACE_ME",
+          "name": "REPLACE_ME_CREDENTIAL"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "list_tables": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "REPLACE_ME",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "REPLACE_ME"
+  },
+  "nodeGroups": [],
+  "id": "7T5HB6tBBGQcdFog",
+  "tags": []
+}
+
