@@ -80,6 +80,12 @@ flowchart TD
     class I,J,K,L,M,N success;
     class C,G alert;
 ```
+### Extra Proof Assets
+
+- [Duplicate is_new proof](screenshots/05b-duplicate-is-new-proof.png)
+- [Arabic retrieval proof](screenshots/06c-arabic-retrieval-proof.png)
+- [Dispatch contact and deal response](screenshots/08b-dispatch-contact-deal-response.png)
+- [Dispatch branch execution](screenshots/08c-dispatch-branch-execution.png)
 
 ## 🧭 Supervisor Routing Contract
 
