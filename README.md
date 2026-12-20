@@ -336,5 +336,5 @@ All rights reserved. Portfolio review only. No reuse, copying, or redistribution
 
 ## 🔗 Related
 
-- Day 13 Generic Approval: https://github.com/Toqeer-Ahmad-ops/Enterprise-Dubai-Deal-Desk-FREE-Generic-Approval
+- Day 13 Generic Approval: [https://github.com/Toqeer-Ahmad-ops/Enterprise-Dubai-Deal-Desk-FREE-Generic-Approval](https://github.com/Toqeer-Ahmad-ops/Enterprise-Dubai-Deal-Desk-FREE-Generic-Approval)
 - UAE AI Sprint: https://github.com/Toqeer-Ahmad-ops/UAE-AI-Sprint
