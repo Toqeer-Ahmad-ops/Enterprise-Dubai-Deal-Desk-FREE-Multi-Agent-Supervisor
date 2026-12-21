@@ -260,6 +260,7 @@ Raw screenshots with credentials, prompts, email, phone, tunnel URL, private acc
 ## 📊 Evaluation
 
 Dataset: 40 finance questions, 20 English and 20 Arabic.
+Per-question evidence: [eval/eval-40-per-question.csv](eval/eval-40-per-question.csv)
 
 | Metric | Result |
 | --- | --- |
