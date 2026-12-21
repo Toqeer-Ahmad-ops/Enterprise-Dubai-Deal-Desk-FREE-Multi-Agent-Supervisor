@@ -18,20 +18,20 @@ Day 14 is not production deployed.
 
 ## Defect Register
 
-| ID | Severity | Status | Defect | Evidence | Impact |
-| --- | --- | --- | --- | --- | --- |
-| D01 | High | Open | Model quota can return empty successful response | Batch 4 first run returned empty route and answer with execution succeeded | Caller can receive empty object instead of `needs_human` fallback |
-| D02 | High | Open | Not in finance docs can return `needs_human=false` | eval-b3-05, eval-b7-01 | Human handoff flag inconsistent with answer text |
-| D03 | High | Open before public exposure | MCP test used no authentication locally | MCP server proof was local only | Public MCP exposure would be unsafe without auth |
-| D04 | Medium | Open | Latency tail is high | Eval max 65237 ms, average 10832.15 ms | Not production latency ready on free models |
-| D05 | Medium | Open | Simple finance question can route unknown | eval-b7-04, confidence 0 | Supervisor classifier instability |
-| D06 | Medium | Open | Retrieval misses on service and included fee variants | eval-b3-05, eval-b7-01 | Finance RAG recall gap |
-| D07 | Medium | Not live tested | Invalid tool output handling unproven | Code reviewed only | Parser fallback unproven under forced bad JSON |
-| D08 | Medium | Not live tested | Retry path unproven | Code reviewed only | Retry and fallback loop risk unproven |
-| D09 | Low | Open | Included fee question can answer indirectly | eval-b6-04 | Grounded answer, incomplete direct yes or no |
-| D10 | Low | By design in export | CRM stage is placeholder in exported JSON | Scrubbed workflow uses `REPLACE_ME_STAGE` | Importer must map own CRM pipeline stage |
+Full evidence: [docs/known-defects.md](docs/known-defects.md)
 
-Eval evidence: [Eval summary](../eval/eval-summary.md)
+| ID | Defect | Status | Workaround | Planned fix |
+| --- | --- | --- | --- | --- |
+| D01 | Empty successful model response | Open | Manual rerun | Day 15 output guard |
+| D02 | Not-in-docs with `needs_human=false` | Open | Manual review | Day 15 flag binding |
+| D03 | MCP local proof without auth | Open before public exposure | Keep local only | Day 15 MCP auth |
+| D04 | Latency tail | Target missed | None | Day 15 timeout budget + p90 |
+| D05 | Simple finance question routed unknown | Open | Human fallback | Day 15 keyword guard |
+| D06 | Retrieval misses on wording variants | Open | Human fallback | Day 15 retrieval tuning |
+| D07 | Invalid tool output unproven | Not tested | None | Day 15 fault injection |
+| D08 | Retry path unproven | Not tested | None | Day 15 forced failure |
+| D09 | Included-fee answer indirect | Open | Manual review | Day 15 direct-answer eval |
+| D10 | CRM stage placeholder in export | By design | Replace stage on import | Setup mapping |
 
 ## D01 - Empty Successful Response Under Quota Pressure
 
