@@ -297,6 +297,36 @@ Dataset: 40 finance questions, 20 English and 20 Arabic.
 - Grounded and faithfulness were human judged.
 - Substring expected-answer checks were used as a signal, not as the only judge.
 
+### Eval Targets vs Actual
+
+| Target | Actual | Result |
+| --- | --- | --- |
+| Average latency under 4000 ms | 10832.15 ms | TARGET MISSED |
+| Grounded at least 85% | 82.5% | TARGET MISSED |
+| Duplicate prevention 100% in T7 | Second call `is_new=false` | PASS |
+| Frozen system, no model swap | Supervisor swapped after 20/40 | BASELINE ONLY |
+
+## 📋 Planned vs Delivered - Day 14
+
+| Planned item | Status | Evidence / next step |
+| --- | --- | --- |
+| Supervisor normal routing | Delivered | T1-T5 branch proofs |
+| Ambiguous two-route clarifying question | Not tested | Day 15 fault and ambiguity tests |
+| Low-confidence unknown fallback | Delivered | T4 gibberish routed `unknown`, `needs_human=true` |
+| Failed-tool routing | Not tested | Day 15 forced tool failure |
+| Timeout path | Not tested | Day 15 slow-tool fault injection |
+| Retry path | Not tested | Day 15 forced branch failure |
+| Invalid tool output | Not tested | Day 15 malformed JSON fault injection |
+| Duplicate event protection | Delivered | T7 second call `is_new=false` |
+| Finance RAG EN + AR, 7 docs | Delivered | Arabic and English regression passes |
+| Eval 40 questions | Delivered baseline | Model swap after 20/40 disclosed |
+| Latency target under 4000 ms | Target missed | Average 10832.15 ms, max 65237 ms |
+| Grounded target at least 85% | Target missed | Grounded 82.5% |
+| MCP Supabase + finance_docs tools | Partial | Only `list_tables` proof delivered |
+| Dashboard `get_daily_ops_metrics` | Not delivered | Day 15 |
+| Demo video | Not delivered | Record after Day 15 frozen rerun |
+| Pitch deck | Not delivered | Build from frozen Day 15 metrics |
+
 ## 🧪 Regression Matrix
 
 | Test | Expected | Actual | Result |
@@ -308,6 +338,11 @@ Dataset: 40 finance questions, 20 English and 20 Arabic.
 | T5 Dispatch | Route `dispatch`, CRM contact and deal created | Route `dispatch`, contact created, deal associated | PASS |
 | T6 Invalid | Invalid response, no agent call | Invalid response returned | PASS |
 | T7 Idempotency | Second call `is_new=false`, no duplicate lead | Second call `is_new=false` | PASS |
+| T8 Ambiguous | Ask clarifying question, do not guess route | Not run | NOT TESTED |
+| T9 Failed Tool | Retry once if safe, then fallback + audit | Not run | NOT TESTED |
+| T10 Timeout | Fallback before caller timeout + audit | Not run | NOT TESTED |
+| T11 Retry | One bounded retry, no infinite loop, no duplicate work | Not run | NOT TESTED |
+| T12 Invalid Tool Output | Parser fallback to `unknown`, `needs_human=true` | Not run | NOT TESTED |
 
 ## ⚙️ Setup
 
