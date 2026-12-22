@@ -1,6 +1,6 @@
 # ✅🧠 Day14-Multi-Agent-Supervisor-DXB - Enterprise Dubai Deal Desk - FREE Stack
 
-![n8n 2.47.4](https://img.shields.io/badge/n8n-2.47.4-EA4B71?style=flat-square&logo=n8n&logoColor=white)
+![n8n 3.7.4](https://img.shields.io/badge/n8n-3.7.4-EA4B71?style=flat-square&logo=n8n&logoColor=white)
 ![Supabase pgvector](https://img.shields.io/badge/Supabase-pgvector-3FCF8E?style=flat-square&logo=supabase&logoColor=white)
 ![Gemini Flash Lite](https://img.shields.io/badge/Gemini-Flash_Lite-8E75B2?style=flat-square&logo=googlegemini&logoColor=white)
 ![MCP read only](https://img.shields.io/badge/MCP-read_only-111827?style=flat-square&logo=modelcontextprotocol&logoColor=white)
