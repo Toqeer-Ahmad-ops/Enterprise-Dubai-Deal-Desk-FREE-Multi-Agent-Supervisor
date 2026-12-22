@@ -3,14 +3,16 @@
 ## Status
 - Freeze date: 2026-12-22
 - Day 14 tag: v14-eval-baseline
-- Tag verified on GitHub: TO_FILL_YES_OR_NO
+- Tag verified on GitHub: YES, verified 2026-12-22
 - Contracts file: docs/contracts.md
 - Workflow edited for Day 15 yet: NO
 
 ## Pinned config, read only, do not change
 | Item | Value |
 |---|---|
-| n8n version | 3.7.4 self-hosted Docker |
+| n8n version Day 14 baseline | 2.47.4 self-hosted Docker |
+| n8n version Day 15 build | 3.7.4 self-hosted Docker |
+| Runtime change disclosure | Version changed after baseline. Eval comparison must disclose 2.47.4 to 3.7.4. |
 | Supervisor model ID | TO_FILL_EXACT_MODEL_ID |
 | Finance branch model ID | TO_FILL_EXACT_MODEL_ID |
 | Intake branch model ID | TO_FILL_OR_NOT_APPLICABLE |
