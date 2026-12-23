@@ -3,12 +3,12 @@
 ## Rule 0: deterministic safety rules
 - Empty or whitespace-only model output => route=unknown, needs_human=true, error.code=EMPTY_MODEL_RESPONSE.
 - route=unknown => needs_human=true.
-- confidence below EXISTING_DAY14_THRESHOLD => route=unknown, needs_human=true.
+- confidence below 0.5 => route=unknown, needs_human=true.
 - Finance answer not grounded in docs => needs_human=true.
 - Tool failure, timeout, or invalid tool output => needs_human=true.
 - The model must never override these rules.
 
-## Supervisor input
+## Supervisor input 
 ```json
 {
   "request_id": "req_day15_001",
