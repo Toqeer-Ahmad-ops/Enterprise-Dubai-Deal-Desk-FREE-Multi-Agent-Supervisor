@@ -1,4 +1,4 @@
-# ✅🧠 Day14-Multi-Agent-Supervisor-DXB - Enterprise Dubai Deal Desk - FREE Stack
+# ✅🧠 Day15 Reliability Hardening - Multi-Agent Supervisor DXB - Enterprise Dubai Deal Desk - FREE Stack
 
 ![n8n 3.7.4](https://img.shields.io/badge/n8n-3.7.4-EA4B71?style=flat-square&logo=n8n&logoColor=white)
 ![Supabase pgvector](https://img.shields.io/badge/Supabase-pgvector-3FCF8E?style=flat-square&logo=supabase&logoColor=white)
@@ -24,7 +24,7 @@
 
 Bounded supervisor routing with deterministic branches, finance RAG in English and Arabic, idempotent lead intake, CRM dispatch, audit logging, and a read-only MCP server proof.
 
-> Day 14/30 of 30-Day AI Sprint | FREE Stack | Supervisor + Intake + Finance RAG + Dispatch + Unknown Fallback | Eval 40Q | Route 39/40 | Grounded 82.5% | Passed 75%
+> Day 15/30 of 30-Day AI Sprint | FREE Stack | Supervisor + Intake + Finance RAG + Dispatch + Unknown Fallback | Clean Frozen Eval 40Q | Route 38/40 | Grounded 87.5% | Passed 77.5% | Arabic 18/20 | Regression T1-T7 7/7
 
 > Portfolio pilot. Not production deployed. Pilot failures, latency tail, and known defects are documented below.
 
@@ -32,7 +32,7 @@ Bounded supervisor routing with deterministic branches, finance RAG in English a
 
 ## 🛡️ Day 15 Reliability Hardening
 
-Day 15 hardened the Day 14 multi-agent supervisor against failure modes before adding new features: ambiguous multi-intent messages, low or invalid confidence, finance questions outside docs, 【entity-HubSpot¦canonical_name=HubSpot】 tool errors, MCP unauthorized calls, MCP timeout, bounded retry, and invalid JSON.
+Day 15 hardened the Day 14 multi-agent supervisor against failure modes before adding new features: ambiguous multi-intent messages, low or invalid confidence, finance questions outside docs, HubSpot tool errors, MCP unauthorized calls, MCP timeout, bounded retry, and invalid JSON.
 
 ![Day 15 supervisor architecture](screenshots/day15-supervisor-architecture-4k.png)
 
