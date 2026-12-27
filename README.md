@@ -30,6 +30,52 @@ Bounded supervisor routing with deterministic branches, finance RAG in English a
 
 ![Supervisor canvas](screenshots/01-supervisor-canvas.png)
 
+## 🛡️ Day 15 Reliability Hardening
+
+Day 15 hardened the Day 14 multi-agent supervisor against failure modes before adding new features: ambiguous multi-intent messages, low or invalid confidence, finance questions outside docs, 【entity-HubSpot¦canonical_name=HubSpot】 tool errors, MCP unauthorized calls, MCP timeout, bounded retry, and invalid JSON.
+
+![Day 15 supervisor architecture](screenshots/day15-supervisor-architecture-4k.png)
+
+### Clean frozen eval - Day 15
+
+First Day 15 eval run was discarded after an Arabic encoding defect was found. Results below are from the clean rerun only, with frozen config and human judgements.
+
+| Metric | Clean result |
+| --- | --- |
+| Route accuracy | 38 / 40 |
+| Grounded | 35 / 40 |
+| Faithfulness | 31 / 40 |
+| Passed | 31 / 40 |
+| Arabic passed | 18 / 20 |
+| English passed | 13 / 20 |
+| Average latency | 6765 ms |
+| Max latency | 18980 ms |
+| Regression T1-T7 | 7 / 7 PASS |
+
+### Failure tests proved
+
+- Ambiguous multi-intent message routes `unknown`, confidence `0.4`, `needs_human=true`, one clarifying question, no promised callback, booking, dispatch, or fee answer.
+- HubSpot tool errors are normalized, logged to audit, and routed for human follow-up instead of crashing the supervisor.
+- MCP unauthorized call is rejected, authorized `list_tables` succeeds, timeout behavior is bounded.
+- Retry path is bounded, invalid JSON falls back safely, finance not-in-docs answers require human follow-up.
+
+![Day 15 MCP auth and timeout evidence](screenshots/day15-linkedin-mcp-auth-timeout-composite.png)
+
+![Day 15 reliability composite](screenshots/day15-repo-t11-t8-reliability-composite.png)
+
+### Day 15 evidence files
+
+- Reliability doc: [docs/day15-reliability.md](docs/day15-reliability.md)
+- Failure and regression tests: [docs/day15-failure-tests.md](docs/day15-failure-tests.md)
+- Clean judgements: [eval/day15-clean-judgements.json](eval/day15-clean-judgements.json)
+- Clean raw results: [eval/day15-clean-all-results.json](eval/day15-clean-all-results.json)
+- Eval runner: [eval/day15-run-eval-batch-clean.ps1](eval/day15-run-eval-batch-clean.ps1)
+- MCP unauthorized rejection: [screenshots/day15-mcp-unauthorized-rejected.png](screenshots/day15-mcp-unauthorized-rejected.png)
+
+Honest limits: English passed 13 / 20, latency tail remains, portfolio pilot only, not production deployed.
+
+---
+
 ## ✨ Features - Day 14 Upgrade (vs Day 13)
 
 - ✅ **Bounded Supervisor - NEW Day 14** - Supervisor returns structured `route` + `confidence` only. It does not write CRM, insert leads, or answer finance questions directly.
